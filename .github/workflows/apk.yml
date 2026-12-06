@@ -19,6 +19,13 @@ jobs:
       - name: Descargar el código
         uses: actions/checkout@v4
 
+      # Los archivos de diseño se subieron a una subcarpeta; aquí se copian a su lugar.
+      - name: Aplicar archivos de diseño
+        run: |
+          if [ -d Cobrosapp-cambios-diseno ]; then
+            cp -r Cobrosapp-cambios-diseno/. .
+          fi
+
       - name: Instalar Node.js
         uses: actions/setup-node@v4
         with:
