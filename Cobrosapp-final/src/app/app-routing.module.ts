@@ -30,7 +30,7 @@ const routes: Routes = [
         loadComponent: () => import('./pages/clients/clients.page').then((module) => module.ClientsPage),
       },
       {
-        path: 'creditos/nuevo',
+        path: 'creditos',
         canActivate: [tenantGuard, roleGuard(['oficina_admin', 'independiente'])],
         loadComponent: () => import('./pages/credits/credit.page').then((module) => module.CreditPage),
       },
