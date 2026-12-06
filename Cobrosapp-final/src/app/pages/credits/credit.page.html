@@ -2,12 +2,6 @@
   <p class="kicker">Cartera</p>
   <h2>Nuevo crédito</h2>
   <p class="lede">La tasa es plana sobre el capital y las cuotas se redondean al peso.</p>
-  @if (infoMessage()) {
-    <ion-note color="success" class="block-note">{{ infoMessage() }}</ion-note>
-  }
-  @if (errorMessage()) {
-    <ion-note color="danger" class="block-note">{{ errorMessage() }}</ion-note>
-  }
   <form [formGroup]="form" (ngSubmit)="save()">
     <ion-item>
       <ion-select label="Cliente" labelPlacement="stacked" formControlName="clientId">
@@ -48,6 +42,12 @@
 
 <ion-footer>
   <ion-toolbar class="action-bar">
+    @if (infoMessage()) {
+      <ion-note color="success" class="block-note">{{ infoMessage() }}</ion-note>
+    }
+    @if (errorMessage()) {
+      <ion-note color="danger" class="block-note">{{ errorMessage() }}</ion-note>
+    }
     <ion-button expand="block" color="secondary" (click)="save()" [disabled]="saving()">
       {{ saving() ? 'Guardando…' : 'Crear crédito' }}
     </ion-button>
