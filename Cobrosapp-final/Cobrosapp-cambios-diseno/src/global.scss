@@ -146,3 +146,10 @@ h1, h2 {
   border-radius: 18px;
 }
 .login-wrap .kicker, .login-wrap h1, .login-wrap .lede { text-align: center; }
+
+.action-bar {
+  --background: #ffffff;
+  --border-width: 1px 0 0 0;
+  --border-color: rgba(15, 107, 76, 0.15);
+  padding: 0.5rem 1rem;
+}
