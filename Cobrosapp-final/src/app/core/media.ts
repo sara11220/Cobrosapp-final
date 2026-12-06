@@ -2,8 +2,18 @@ export function readEvidenceFile(file: File): Promise<string> {
   if (file.type.startsWith('image/')) {
     return compressImage(file);
   }
-  if (file.size > 2_500_000) {
-    return Promise.reject(new Error('El archivo supera 2.5 MB. En el modo local usa una foto más liviana.'));
+  const isVideo = file.type.startsWith('video/');
+  const limit = isVideo ? 10_000_000 : 2_500_000;
+  if (file.size > limit) {
+    const sizeMb = (file.size / 1_000_000).toFixed(1);
+    const maxMb = limit / 1_000_000;
+    return Promise.reject(
+      new Error(
+        isVideo
+          ? `El video pesa ${sizeMb} MB y el máximo es ${maxMb} MB. Graba un video corto, de unos 5 a 10 segundos.`
+          : `El archivo pesa ${sizeMb} MB y el máximo es ${maxMb} MB. Usa una imagen más liviana.`,
+      ),
+    );
   }
   return readAsDataUrl(file);
 }
