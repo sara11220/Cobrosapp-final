@@ -27,7 +27,7 @@ export class ShellPage {
     if (role === 'oficina_admin' || role === 'independiente') {
       items.push(
         { path: '/clientes', tab: 'clientes', label: 'Clientes' },
-        { path: '/creditos/nuevo', tab: 'creditos', label: 'Crédito' },
+        { path: '/creditos', tab: 'creditos', label: 'Crédito' },
         { path: '/reportes', tab: 'reportes', label: 'Reportes' },
       );
     }
