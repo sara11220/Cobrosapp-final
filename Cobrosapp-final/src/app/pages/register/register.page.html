@@ -1,0 +1,41 @@
+<ion-content class="ion-padding">
+  <div class="login-wrap">
+    <p class="kicker">Cobranzas</p>
+    <h1>Crear cuenta</h1>
+    <p class="lede">Regístrate para usar la aplicación. Tu cuenta quedará pendiente hasta que el super administrador te asigne un rol y una sede.</p>
+
+    @if (errorMessage()) {
+      <ion-note color="danger" class="block-note">{{ errorMessage() }}</ion-note>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <ion-list lines="none">
+        <ion-item>
+          <ion-input label="Nombre completo" labelPlacement="stacked" formControlName="displayName" autocomplete="name"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Correo" labelPlacement="stacked" type="email" formControlName="email" autocomplete="username"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Teléfono" labelPlacement="stacked" type="tel" inputmode="tel" formControlName="phone" autocomplete="tel"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Contraseña (mínimo 6 caracteres)" labelPlacement="stacked" type="password" formControlName="password" autocomplete="new-password"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-checkbox formControlName="consent" labelPlacement="end" justify="start">
+            Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012.
+          </ion-checkbox>
+        </ion-item>
+      </ion-list>
+      <ion-button expand="block" type="submit" [disabled]="saving()" class="ion-margin-top">
+        {{ saving() ? 'Creando cuenta…' : 'Crear cuenta' }}
+      </ion-button>
+    </form>
+
+    <p class="lede ion-text-center ion-margin-top">
+      ¿Ya tienes cuenta? <a routerLink="/ingreso">Volver a Ingreso</a>
+    </p>
+    <p class="lede ion-text-center">© 2026 Arkatech Solutions. Todos los derechos reservados.</p>
+  </div>
+</ion-content>
