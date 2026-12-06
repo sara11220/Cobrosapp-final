@@ -43,6 +43,10 @@ jobs:
             npx cap add android
           fi
 
+      - name: Generar ícono y pantalla de arranque propios
+        continue-on-error: true
+        run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0f6b4c' --splashBackgroundColor '#0f6b4c'
+
       # El plugin Bluetooth necesita declarar que no se usa el escaneo para ubicación (Android 12+).
       - name: Ajustar permisos de Bluetooth en el manifiesto
         run: |
