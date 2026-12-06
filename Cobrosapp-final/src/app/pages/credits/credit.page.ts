@@ -1,7 +1,7 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IonicModule } from '@ionic/angular/lazy';
-import { bogotaDateKey } from '../../core/domain/bogota-date';
+import { bogotaDateKey, formatBogotaDate } from '../../core/domain/bogota-date';
 import { buildCreditSchedule } from '../../core/domain/credit-schedule';
 import { formatCop } from '../../core/domain/money';
 import type { Client, CreditFrequency } from '../../core/domain/models';
@@ -53,6 +53,25 @@ export class CreditPage {
     this.suspended.set(isTenantBlocked(tenant));
   }
 
+  readonly formatCop = formatCop;
+  readonly formatDate = formatBogotaDate;
+
+  /** Plan de cuotas completo para la vista previa (RF-10 / RF-11). */
+  schedule(): { number: number; dueDate: Date; amountCop: number }[] {
+    const value = this.form.getRawValue();
+    try {
+      return buildCreditSchedule({
+        principalCop: Math.round(Number(value.principalCop)),
+        interestRatePercent: Number(value.interestRatePercent),
+        installmentsCount: Math.round(Number(value.installmentsCount)),
+        frequency: value.frequency,
+        startDate: new Date(`${value.startDate}T12:00:00`),
+      }).installments;
+    } catch {
+      return [];
+    }
+  }
+
   preview(): string {
     const value = this.form.getRawValue();
     try {
@@ -97,8 +116,17 @@ export class CreditPage {
 
   async save(): Promise<void> {
     const session = this.auth.session();
-    if (!session?.tenantId || !session.role || this.form.invalid || this.suspended()) {
+    if (this.suspended()) {
+      this.errorMessage.set('La sede está suspendida: no se pueden crear créditos nuevos.');
+      return;
+    }
+    if (!session?.tenantId || !session.role || this.form.invalid) {
       this.form.markAllAsTouched();
+      this.errorMessage.set(
+        this.form.controls.clientId.invalid
+          ? 'Selecciona un cliente. Si la lista está vacía, crea primero un cliente en la pestaña Clientes.'
+          : 'Revisa los datos del crédito: capital, tasa, cuotas y fecha de inicio son obligatorios.',
+      );
       return;
     }
     const client = this.clients().find((item) => item.id === this.form.controls.clientId.value);
