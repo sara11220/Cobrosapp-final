@@ -151,7 +151,8 @@ export class CreditPage {
         documents: this.documents(),
         acceptanceVideoUrl: this.acceptanceVideo(),
       });
-      this.infoMessage.set(`Crédito creado en este teléfono (${creditId.slice(0, 8)}).`);
+      this.infoMessage.set(`✔ Crédito creado para ${client.fullName}. Ya aparece en la pestaña Ruta cuando llegue su primera cuota (${creditId.slice(0, 8)}).`);
+      this.form.patchValue({ clientId: '' });
       this.documents.set([]);
       this.acceptanceVideo.set(null);
     } catch (error) {
