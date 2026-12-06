@@ -1,0 +1,68 @@
+name: Construir APK
+
+# Se ejecuta a mano desde la pestaña Actions > "Construir APK" > Run workflow,
+# y también cada vez que se sube un cambio a la rama principal.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Instalar Java 21 (requerido por Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # npm install (y no npm ci) porque package-lock.json puede no incluir aún el plugin Bluetooth.
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Compilar la aplicación web (Angular / Ionic)
+        run: npm run build
+
+      - name: Crear el proyecto Android si no existe
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      # El plugin Bluetooth necesita declarar que no se usa el escaneo para ubicación (Android 12+).
+      - name: Ajustar permisos de Bluetooth en el manifiesto
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          if ! grep -q 'neverForLocation' "$MANIFEST"; then
+            if ! grep -q 'xmlns:tools' "$MANIFEST"; then
+              sed -i 's|<manifest xmlns:android="http://schemas.android.com/apk/res/android">|<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">|' "$MANIFEST"
+            fi
+            sed -i 's|</manifest>|    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" />\n</manifest>|' "$MANIFEST"
+          fi
+          cat "$MANIFEST"
+
+      - name: Sincronizar Capacitor con Android
+        run: npx cap sync android
+
+      - name: Generar el APK (debug)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Guardar el APK para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cobranzas-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
