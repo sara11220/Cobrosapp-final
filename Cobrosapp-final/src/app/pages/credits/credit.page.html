@@ -34,8 +34,22 @@
     <p class="lede">Video de aceptación</p>
     <input type="file" accept="video/*" (change)="onVideo($any($event.target).files)" />
     <p class="lede">{{ preview() }}</p>
-    <ion-button expand="block" type="submit" [disabled]="saving() || suspended()">
-      {{ saving() ? 'Guardando…' : 'Crear crédito' }}
-    </ion-button>
+    @if (schedule().length > 0) {
+      <h3>Plan de cuotas</h3>
+      @for (row of schedule(); track row.number) {
+        <ion-item lines="none">
+          <ion-label>Cuota {{ row.number }} · vence {{ formatDate(row.dueDate) }}</ion-label>
+          <ion-note slot="end">{{ formatCop(row.amountCop) }}</ion-note>
+        </ion-item>
+      }
+    }
   </form>
 </ion-content>
+
+<ion-footer>
+  <ion-toolbar class="action-bar">
+    <ion-button expand="block" color="secondary" (click)="save()" [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Crear crédito' }}
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>
