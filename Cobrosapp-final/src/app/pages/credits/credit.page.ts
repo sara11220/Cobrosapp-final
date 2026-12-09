@@ -1,10 +1,11 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DomSanitizer, type SafeUrl } from '@angular/platform-browser';
 import { IonicModule } from '@ionic/angular/lazy';
 import { bogotaDateKey, formatBogotaDate } from '../../core/domain/bogota-date';
 import { buildCreditSchedule } from '../../core/domain/credit-schedule';
 import { formatCop } from '../../core/domain/money';
-import type { Client, CreditFrequency } from '../../core/domain/models';
+import type { Client, Credit, CreditFrequency } from '../../core/domain/models';
 import { isTenantBlocked } from '../../core/domain/models';
 import { errorText, readEvidenceFile } from '../../core/media';
 import { AuthService } from '../../core/services/auth.service';
@@ -19,7 +20,10 @@ export class CreditPage {
   private readonly data = inject(DataService);
   private readonly auth = inject(AuthService);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly sanitizer = inject(DomSanitizer);
   readonly clients = signal<Client[]>([]);
+  readonly credits = signal<Credit[]>([]);
+  readonly openCreditId = signal<string | null>(null);
   readonly documents = signal<string[]>([]);
   readonly acceptanceVideo = signal<string | null>(null);
   readonly saving = signal(false);
@@ -49,12 +53,31 @@ export class CreditPage {
       return;
     }
     this.clients.set(await this.data.clients(session.tenantId));
+    this.credits.set(await this.data.credits(session.tenantId));
     const tenant = await this.data.tenant(session.tenantId);
     this.suspended.set(isTenantBlocked(tenant));
   }
 
   readonly formatCop = formatCop;
   readonly formatDate = formatBogotaDate;
+
+  /** Evidencia guardada con el crédito (RF-12): fotos de documentos y video de aceptación. */
+  documentsOf(credit: Credit): SafeUrl[] {
+    return (credit.evidence?.documentUrls ?? []).map((url) => this.sanitizer.bypassSecurityTrustUrl(url));
+  }
+
+  videoOf(credit: Credit): SafeUrl | null {
+    const url = credit.evidence?.acceptanceVideoUrl;
+    return url ? this.sanitizer.bypassSecurityTrustUrl(url) : null;
+  }
+
+  documentCount(credit: Credit): number {
+    return credit.evidence?.documentUrls?.length ?? 0;
+  }
+
+  toggleEvidence(creditId: string): void {
+    this.openCreditId.set(this.openCreditId() === creditId ? null : creditId);
+  }
 
   /** Plan de cuotas completo para la vista previa (RF-10 / RF-11). */
   schedule(): { number: number; dueDate: Date; amountCop: number }[] {
