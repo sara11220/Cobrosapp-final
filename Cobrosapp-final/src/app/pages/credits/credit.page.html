@@ -38,6 +38,32 @@
       }
     }
   </form>
+  <h3>Créditos otorgados</h3>
+  @if (credits().length === 0) {
+    <p class="lede">Aún no hay créditos creados.</p>
+  }
+  @for (credit of credits(); track credit.id) {
+    <ion-card>
+      <ion-card-content>
+        <strong>{{ credit.clientName }}</strong>
+        <p>{{ formatCop(credit.principalCop) }} · {{ credit.installmentsCount }} cuotas {{ credit.frequency }} · total {{ formatCop(credit.totalToCollectCop) }}</p>
+        <p>Evidencia: {{ documentCount(credit) }} documento(s) · {{ videoOf(credit) ? 'video de aceptación' : 'sin video' }}</p>
+        <ion-button fill="outline" size="small" (click)="toggleEvidence(credit.id)">{{ openCreditId() === credit.id ? 'Ocultar evidencia' : 'Ver evidencia' }}</ion-button>
+        @if (openCreditId() === credit.id) {
+          @if (documentCount(credit) === 0 && !videoOf(credit)) {
+            <p class="lede">Este crédito no tiene evidencia adjunta.</p>
+          }
+          @for (doc of documentsOf(credit); track $index) {
+            <img [src]="doc" alt="Documento del crédito" style="max-width: 100%; margin-top: 8px; border-radius: 8px" />
+          }
+          @if (videoOf(credit); as video) {
+            <p class="lede">Video de aceptación</p>
+            <video [src]="video" controls playsinline style="width: 100%; border-radius: 8px"></video>
+          }
+        }
+      </ion-card-content>
+    </ion-card>
+  }
 </ion-content>
 
 <ion-footer>
