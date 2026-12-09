@@ -99,6 +99,11 @@ export class DataService {
     return buildAgenda(credits, new Date(), collectorUid);
   }
 
+  async credits(tenantId: string): Promise<Credit[]> {
+    const credits = await localDb.credits(tenantId);
+    return credits.slice().sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime());
+  }
+
   async saveClient(tenantId: string, actorUid: string, input: ClientInput, clientId?: string): Promise<void> {
     const fullName = input.fullName.trim();
     const documentNumber = input.documentNumber.trim();
